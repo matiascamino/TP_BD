@@ -9,6 +9,7 @@ import {
   getSucursales,
   getTipos,
 } from "../../services/api.js";
+import { toast } from "react-toastify";
 
 export default function Vehiculos() {
   const [vehiculos, setVehiculos] = useState([]);
@@ -28,8 +29,8 @@ export default function Vehiculos() {
   const [modelos, setModelos] = useState([]);
   const [sucursales, setSucursales] = useState([]);
   const [tipos, setTipos] = useState([]);
+  const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
-  // Cargar datos iniciales
   useEffect(() => {
     refreshVehiculos();
     getMarcas().then((res) => setMarcas(res.data));
@@ -44,8 +45,8 @@ export default function Vehiculos() {
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    if (files) {
-      setForm({ ...form, [name]: URL.createObjectURL(files[0]) });
+    if (files && files.length > 0) {
+      setForm({ ...form, [name]: files[0] });
     } else {
       setForm({ ...form, [name]: value });
     }
@@ -53,12 +54,20 @@ export default function Vehiculos() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const data = new FormData();
+    for (const key in form) {
+      data.append(key, form[key]);
+    }
+
     try {
       if (editing) {
-        await updateVehiculo(editing, form);
+        await updateVehiculo(editing, data);
+        toast.success("Vehículo actualizado correctamente 🚗");
       } else {
-        await createVehiculo(form);
+        await createVehiculo(data);
+        toast.success("Vehículo creado correctamente 🚀");
       }
+
       setForm({
         Patente: "",
         Color: "",
@@ -74,6 +83,7 @@ export default function Vehiculos() {
       refreshVehiculos();
     } catch (err) {
       console.error(err);
+      toast.error("Error al guardar el vehículo ❌");
     }
   };
 
@@ -198,6 +208,14 @@ export default function Vehiculos() {
           className="border p-2"
         />
 
+        {form.Foto && typeof form.Foto === "object" && (
+          <img
+            src={URL.createObjectURL(form.Foto)}
+            alt="Vista previa"
+            className="w-32 h-20 object-cover border col-span-2"
+          />
+        )}
+
         <button
           type="submit"
           className="col-span-2 bg-blue-600 text-white py-2 rounded"
@@ -229,9 +247,13 @@ export default function Vehiculos() {
               <td className="p-2 border">
                 {v.Foto ? (
                   <img
-                    src={v.Foto}
+                    src={`${BASE_URL}/uploads/${v.Foto}`}
                     alt="vehiculo"
                     className="w-20 h-12 object-cover"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = "/placeholder.jpg";
+                    }}
                   />
                 ) : (
                   "Sin foto"
@@ -253,7 +275,7 @@ export default function Vehiculos() {
                 >
                   Editar
                 </button>
-                <button
+                                <button
                   onClick={() => handleDelete(v.Patente)}
                   className="bg-red-600 text-white px-2 py-1 rounded"
                 >

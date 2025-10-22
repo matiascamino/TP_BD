@@ -6,11 +6,22 @@ const api = axios.create({
 
 // Vehículos
 export const getVehiculos = () => api.get("/vehiculos");
-export const getVehiculoByPatente = (patente) => api.get(`/vehiculos/${patente}`);
-export const createVehiculo = (data) => api.post("/vehiculos", data);
-export const updateVehiculo = (patente, data) => api.put(`/vehiculos/${patente}`, data);
-export const deleteVehiculo = (patente) => api.delete(`/vehiculos/${patente}`);
 
+export const getVehiculoByPatente = (patente) =>
+  api.get(`/vehiculos/${patente}`);
+
+export const createVehiculo = (data) =>
+  api.post("/vehiculos", data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+export const updateVehiculo = (patente, data) =>
+  api.put(`/vehiculos/${patente}`, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+export const deleteVehiculo = (patente) =>
+  api.delete(`/vehiculos/${patente}`);
 // Marcas
 export const getMarcas = () => api.get("/marcas");
 export const createMarca = (data) => api.post("/marcas", data);
