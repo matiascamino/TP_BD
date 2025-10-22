@@ -6,6 +6,7 @@ import catalogsRouter from "./routes/catalogs.js";
 dotenv.config();
 
 const app = express();
+app.use("/uploads", express.static("uploads"));
 app.use(cors());
 app.use(express.json());
 
